@@ -1,0 +1,53 @@
+name: CI / CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Job 1: Lint + Test ────────────────────────────────────────────────────
+  test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint — black (formatting check)
+        run: black --check .
+
+      - name: Lint — flake8 (style check)
+        run: flake8 .
+
+      - name: Run tests
+        run: pytest -v
+
+  # ── Job 2: Simulated Deployment ───────────────────────────────────────────
+  deploy:
+    name: Deploy (simulated)
+    runs-on: ubuntu-latest
+    needs: test                          # only runs if the test job succeeds
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4       # needed so git rev-parse has the full history
+
+      - name: Simulate deployment
+        run: |
+          echo "✅ All tests passed."
+          echo "🚀 Deploying version $(git rev-parse --short HEAD) to production..."
+          echo "Deployment complete."
